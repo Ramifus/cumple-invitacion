@@ -1,0 +1,171 @@
+---
+// src/components/Principal.astro
+---
+
+<div class="flex justify-center min-h-screen bg-pink-50">
+
+  <!--
+    Card con la proporción exacta del fondo: 947 × 1920
+    En un celular de 430 px de ancho → 430 × 871 px de alto
+  -->
+  <div
+    class="relative w-full max-w-[430px] min-h-screen overflow-hidden"
+  >
+
+    <!-- ── Fondo ──────────────────────────────────────────────────────── -->
+    <img
+      src="/imagenes/fondo.png"
+      alt=""
+      class="absolute inset-0 w-full h-full object-cover"
+    />
+
+    <!--
+      Cálculo de posiciones (referencia: card 430 × 871 px):
+        nombre    743×576 → al 82% ancho = 353 px → alto 274 px = 31.5 %
+        texto     627×119 → al 68% ancho = 292 px → alto  55 px =  6.3 %
+        sobre     674×434 → al 72% ancho = 310 px → alto 200 px = 22.9 %
+        boton     215×250 → al 30% ancho = 129 px → alto 150 px = 17.2 %
+        teespera  401× 45 → al 68% ancho = 292 px → alto  33 px =  3.8 %
+        personajes 270×390 → al 30% ancho = 129 px → alto 186 px = 21.4 %
+    -->
+
+    <!-- Nombre + personaje (centrado con GSAP vía xPercent para que la animación no pise el transform) -->
+    <div id="nombre" class="absolute top-[5%] left-1/2 w-[68%]">
+      <img src="/imagenes/nombre.png" alt="Danna Renata" class="w-full object-contain" />
+    </div>
+
+    <!-- Te invito a celebrar -->
+    <div id="texto" class="absolute top-[44%] left-1/2 -translate-x-1/2 w-[88%]">
+      <img
+        src="/imagenes/texto.png"
+        alt="Te invito a celebrar mi primer añito"
+        class="w-full object-contain"
+      />
+    </div>
+
+    <!-- Sobre → abre video al hacer clic -->
+    <div
+      id="sobre-container"
+      class="absolute top-[51%] left-1/2 -translate-x-1/2 w-[72%] cursor-pointer"
+    >
+      <img
+        src="/imagenes/sobre.png"
+        alt="Haz clic en el sobre para ver la invitación"
+        class="w-full object-contain"
+      />
+    </div>
+
+    <!-- Personaje izquierdo — al tope del botón, lado izquierdo -->
+    <div id="img-izquierda" class="absolute top-[73%] left-0 w-[29%] z-10">
+      <img src="/imagenes/imagenizquierda.png" alt="" class="w-full object-contain" />
+    </div>
+
+    <!-- Personaje derecho — al tope del botón, lado derecho -->
+    <div id="img-derecha" class="absolute top-[73%] right-0 w-[25%] z-10">
+      <img src="/imagenes/imagenderecha.png" alt="" class="w-full object-contain" />
+    </div>
+
+    <!-- Botón Ver ubicación — centrado entre los personajes -->
+    <a
+      id="boton-ubicacion"
+      href="https://maps.app.goo.gl/AC7YdMQrVxaw6WuX6"
+      target="_blank"
+      rel="noopener"
+      class="absolute top-[80%] left-1/2 -translate-x-1/2 w-[38%] block cursor-pointer z-20"
+    >
+      <img src="/imagenes/boton.png" alt="Ver ubicación" class="w-full object-contain" />
+    </a>
+
+    <!-- ¡Te esperamos! -->
+    <div id="teesperamos" class="absolute top-[94%] left-1/2 -translate-x-1/2 w-[42%] z-20">
+      <img src="/imagenes/teesperamos.png" alt="¡Te esperamos!" class="w-full object-contain" />
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Modal de video ──────────────────────────────────────────────────── -->
+<div id="video-modal" class="hidden fixed inset-0 z-50" style="background-color: #F39200;">
+  <div class="relative w-full h-full flex justify-center items-center">
+
+    <button
+      id="cerrar-video"
+      class="absolute top-4 right-4 bg-white/90 text-orange-500 rounded-full px-4 py-2 flex items-center gap-2 z-20 hover:bg-white hover:scale-105 transition-all shadow-lg"
+    >
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+          d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span class="text-sm font-medium">Volver</span>
+    </button>
+
+    <video id="video-player" class="max-w-full max-h-full" controls>
+      <source src="/video/video.mp4" type="video/mp4" />
+      Tu navegador no soporta el video.
+    </video>
+
+  </div>
+</div>
+
+<script>
+  import { gsap } from "gsap";
+
+  document.addEventListener("DOMContentLoaded", () => {
+
+    // ── Estado inicial ────────────────────────────────────────────────
+    gsap.set("#nombre", { opacity: 0, y: 25, xPercent: -50 });
+    gsap.set(
+      ["#texto", "#sobre-container", "#boton-ubicacion", "#teesperamos"],
+      { opacity: 0, y: 25 }
+    );
+    gsap.set("#img-izquierda", { opacity: 0, x: -40 });
+    gsap.set("#img-derecha",   { opacity: 0, x:  40 });
+
+    // ── Todas las animaciones de entrada al mismo tiempo ──────────────
+    gsap.timeline({ delay: 0.3 })
+      .to("#nombre",          { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" })
+      .to("#texto",           { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "<")
+      .to("#sobre-container", { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "<")
+      .to("#boton-ubicacion", { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "<")
+      .to("#teesperamos",     { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "<")
+      .to("#img-izquierda",   { opacity: 1, x: 0, duration: 1.5, ease: "power2.out" }, "<")
+      .to("#img-derecha",     { opacity: 1, x: 0, duration: 1.5, ease: "power2.out" }, "<");
+
+    // ── Hover flotante en el sobre ────────────────────────────────────
+    const sobre = document.getElementById("sobre-container");
+    sobre?.addEventListener("mouseenter", () =>
+      gsap.to("#sobre-container", { y: -6, scale: 1.02, duration: 0.3, ease: "power1.out" })
+    );
+    sobre?.addEventListener("mouseleave", () =>
+      gsap.to("#sobre-container", { y: 0, scale: 1, duration: 0.3, ease: "power1.out" })
+    );
+
+    // ── Video modal ───────────────────────────────────────────────────
+    const modal  = document.getElementById("video-modal");
+    const player = document.getElementById("video-player") as HTMLVideoElement;
+    const cerrar = document.getElementById("cerrar-video");
+
+    const abrirVideo = () => {
+      modal?.classList.remove("hidden");
+      gsap.fromTo(modal, { opacity: 0 }, { opacity: 1, duration: 0.4 });
+      player?.play();
+    };
+
+    const cerrarModal = () => {
+      gsap.to(modal, {
+        opacity: 0,
+        duration: 0.35,
+        onComplete: () => modal?.classList.add("hidden"),
+      });
+      player?.pause();
+      if (player) player.currentTime = 0;
+    };
+
+    sobre?.addEventListener("click", abrirVideo);
+    cerrar?.addEventListener("click", cerrarModal);
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) cerrarModal();
+    });
+
+  });
+</script>
